@@ -1,4 +1,4 @@
-﻿@model ChatRoomModel
+@model ChatRoomModel
 @{
     this.ViewData["Title"] = "Delete Chat Room";
 }
@@ -8,18 +8,20 @@
 <h2 class="text-center">@this.ViewBag.Title</h2>
 <hr />
 
-<form asp-action="Delete" asp-controller="ChatRoom">
+<form asp-action="Delete" asp-controller="ChatRoom" method="post">
+    <input type="hidden" asp-for="Id" />
     <table class="tasks-entry form">
 	    <tr>
             <th>
                 <label asp-for="Name" class="control-label"></label>
             </th>
             <td>
-                <input asp-for="Name" class="form-control" disabled="disabled"></input>
+                <input asp-for="Name" class="form-control" disabled="disabled" />
             </td>
         </tr>
     </table>
-    <input type="submit" value="Delete" class="btn btn-primary" />
+    <input type="submit" value="Delete" class="btn btn-danger" />
+    <a class="btn btn-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
 </form>
 
 

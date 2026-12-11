@@ -1,13 +1,15 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ChatRoom.Data
 {
-	public class ChatRoomUser
-	{
+    public class ChatRoomUser
+    {
         [Required]
         public int ChatRoomId { get; set; }
 
-        [Required] 
+        public ChatRoom ChatRoom { get; set; } = null!;
+
+        [Required]
         public string ChatUserId { get; set; } = null!;
 
         public ChatUser ChatUser { get; set; } = null!;

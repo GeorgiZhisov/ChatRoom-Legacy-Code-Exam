@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ChatRoom.Data
@@ -74,6 +74,9 @@ namespace ChatRoom.Data
 
                 guestUser = new ChatUser
                 {
+                    Id = "a1d5d3c4-1a3e-4d5f-9b1c-000000000001",
+                    SecurityStamp = "B7C2E1A0-SEED-4000-8000-000000000001",
+                    ConcurrencyStamp = "C8D3F2B1-SEED-4000-8000-000000000001",
                     UserName = "guest",
                     NormalizedUserName = "GUEST",
                     Email = "guest@mail.com",
@@ -83,6 +86,9 @@ namespace ChatRoom.Data
 
                 guestTwoUser = new ChatUser
                 {
+                    Id = "a1d5d3c4-1a3e-4d5f-9b1c-000000000002",
+                    SecurityStamp = "B7C2E1A0-SEED-4000-8000-000000000002",
+                    ConcurrencyStamp = "C8D3F2B1-SEED-4000-8000-000000000002",
                     UserName = "guest2",
                     NormalizedUserName = "GUEST2",
                     Email = "guest2@mail.com",
@@ -92,6 +98,9 @@ namespace ChatRoom.Data
 
                 mariaUser = new ChatUser
                 {
+                    Id = "a1d5d3c4-1a3e-4d5f-9b1c-000000000003",
+                    SecurityStamp = "B7C2E1A0-SEED-4000-8000-000000000003",
+                    ConcurrencyStamp = "C8D3F2B1-SEED-4000-8000-000000000003",
                     UserName = "maria",
                     NormalizedUserName = "MARIA",
                     Email = "maria@mail.com",

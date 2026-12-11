@@ -1,6 +1,10 @@
-﻿function addClass() {
+function addClass() {
     let showClass = document.getElementsByClassName("show");
     let asideElement = document.getElementsByTagName("aside")[0];
+    if (!asideElement) {
+        return;
+    }
+
     if (showClass.length == 0) {
         asideElement.classList.add("moveDown");
     }
