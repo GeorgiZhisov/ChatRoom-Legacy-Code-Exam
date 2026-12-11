@@ -1,7 +1,7 @@
 @using ChatRoom.WebApp.Claims
 @model ChatRoomViewModel
 @{
-	ViewBag.Title = this.Model.Name;
+	ViewBag.Title = "Messages";
 }
 
 <style>
@@ -10,8 +10,6 @@
 		overflow-y: scroll;
 	}
 </style>
-
-<h2 class="mb-3">@this.Model.Name</h2>
 
 @if (this.TempData.ContainsKey("Success"))
 {

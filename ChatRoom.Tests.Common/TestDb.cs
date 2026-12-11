@@ -1,14 +1,9 @@
 using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 using ChatRoom.Data;
 
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace ChatRoom.Tests.Common
 {
@@ -16,11 +11,12 @@ namespace ChatRoom.Tests.Common
     {
         private readonly string uniqueDbName;
 
-        private TestDb()
+        public TestDb()
         {
-            // A GUID instead of DateTime.Now.Ticks: the system clock can return the same
-            // value for two tests in a row, which made them share one in-memory database.
+            // A GUID instead of DateTime.Now.Ticks: the clock can return the same value
+            // for two tests in a row, which made them share one in-memory database.
             this.uniqueDbName = $"ChatRoom-TestDb-{Guid.NewGuid()}";
+            this.SeedDatabase();
         }
 
         public ChatUser GuestUser { get; private set; } = null!;
@@ -33,13 +29,6 @@ namespace ChatRoom.Tests.Common
 
         public Data.ChatRoom UniChatRoom { get; private set; } = null!;
 
-        public static async Task<TestDb> CreateAsync()
-        {
-            TestDb testDb = new TestDb();
-            await testDb.SeedDatabaseAsync();
-            return testDb;
-        }
-
         public ApplicationDbContext CreateDbContext()
         {
             var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
@@ -49,26 +38,23 @@ namespace ChatRoom.Tests.Common
             return new ApplicationDbContext(optionsBuilder.Options, false);
         }
 
-        private async Task SeedDatabaseAsync()
+        private void SeedDatabase()
         {
-            await using ApplicationDbContext dbContext = this.CreateDbContext();
-            using UserStore<ChatUser> userStore = new UserStore<ChatUser>(dbContext);
-            using UserManager<ChatUser> userManager = new UserManager<ChatUser>(
-                userStore,
-                Options.Create(new IdentityOptions()),
-                new PasswordHasher<ChatUser>(),
-                Array.Empty<IUserValidator<ChatUser>>(),
-                Array.Empty<IPasswordValidator<ChatUser>>(),
-                new UpperInvariantLookupNormalizer(),
-                new IdentityErrorDescriber(),
-                null!,
-                NullLogger<UserManager<ChatUser>>.Instance);
+            // The users are created directly instead of through UserManager.CreateAsync(...).Wait(),
+            // so the constructor never blocks on an asynchronous call.
+            using ApplicationDbContext dbContext = this.CreateDbContext();
+            string suffix = Guid.NewGuid().ToString("N").Substring(0, 6);
 
-            string suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
+            // Create GuestUser
+            this.GuestUser = CreateUser($"guest{suffix}", "guest@mail.com");
 
-            this.GuestUser = await CreateUserAsync(userManager, $"guest{suffix}", "guest@mail.com");
-            this.GuestUserTwo = await CreateUserAsync(userManager, $"guestTwo{suffix}", "guestTwo@mail.com");
-            this.UserMaria = await CreateUserAsync(userManager, $"Maria{suffix}", "maria@mail.com");
+            // Create GuestUserTwo
+            this.GuestUserTwo = CreateUser($"guestTwo{suffix}", "guestTwo@mail.com");
+
+            // Create UserMaria
+            this.UserMaria = CreateUser($"Maria{suffix}", "maria@mail.com");
+
+            dbContext.Users.AddRange(this.GuestUser, this.GuestUserTwo, this.UserMaria);
 
             // GuestUser has LondonChatRoom
             this.LondonChatRoom = new Data.ChatRoom
@@ -109,25 +95,24 @@ namespace ChatRoom.Tests.Common
                 ChatUserId = this.GuestUserTwo.Id,
             });
 
-            await dbContext.SaveChangesAsync();
+            dbContext.SaveChanges();
         }
 
-        private static async Task<ChatUser> CreateUserAsync(
-            UserManager<ChatUser> userManager, string userName, string email)
+        private static ChatUser CreateUser(string userName, string email)
         {
+            PasswordHasher<ChatUser> hasher = new PasswordHasher<ChatUser>();
+            UpperInvariantLookupNormalizer normalizer = new UpperInvariantLookupNormalizer();
+
             ChatUser user = new ChatUser
             {
                 UserName = userName,
+                NormalizedUserName = normalizer.NormalizeName(userName),
                 Email = email,
+                NormalizedEmail = normalizer.NormalizeEmail(email),
             };
 
-            IdentityResult result = await userManager.CreateAsync(user, userName);
-            if (!result.Succeeded)
-            {
-                throw new InvalidOperationException(
-                    "Could not create test user: " +
-                    string.Join("; ", result.Errors.Select(e => e.Description)));
-            }
+            // The password is the username, as in the application's seed data.
+            user.PasswordHash = hasher.HashPassword(user, userName);
 
             return user;
         }

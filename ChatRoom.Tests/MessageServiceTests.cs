@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using System.Threading.Tasks;
 
 using ChatRoom.Data;
@@ -44,29 +42,38 @@ namespace ChatRoom.Tests
         }
 
         [Test]
-        public void Test_SaveComment_NonMember_IsRejected()
+        public async Task Test_SaveComment_NonMember_IsRejected()
         {
             // Maria is not a member of the London room.
-            Assert.ThrowsAsync<InvalidOperationException>(() => this.messageService
-                .SaveMessageAsync(this.testDb.LondonChatRoom.Id, this.testDb.UserMaria.Id, "Let me in"));
+            await Assert.ThatAsync(
+                () => this.messageService.SaveMessageAsync(
+                    this.testDb.LondonChatRoom.Id, this.testDb.UserMaria.Id, "Let me in"),
+                Throws.InvalidOperationException);
 
-            Assert.That(this.dbContext.Messages.Any(m => m.Content == "Let me in"), Is.False);
+            Assert.That(await this.dbContext.Messages.AnyAsync(m => m.Content == "Let me in"), Is.False);
         }
 
         [Test]
-        public void Test_SaveComment_UnknownRoom_IsRejected()
+        public async Task Test_SaveComment_UnknownRoom_IsRejected()
         {
-            Assert.ThrowsAsync<InvalidOperationException>(() => this.messageService
-                .SaveMessageAsync(999, this.testDb.GuestUser.Id, "Nowhere"));
+            await Assert.ThatAsync(
+                () => this.messageService.SaveMessageAsync(999, this.testDb.GuestUser.Id, "Nowhere"),
+                Throws.InvalidOperationException);
+
+            Assert.That(await this.dbContext.Messages.AnyAsync(), Is.False);
         }
 
         [TestCase("")]
         [TestCase("   ")]
         [TestCase(null)]
-        public void Test_SaveComment_EmptyContent_IsRejected(string content)
+        public async Task Test_SaveComment_EmptyContent_IsRejected(string content)
         {
-            Assert.ThrowsAsync<ArgumentException>(() => this.messageService
-                .SaveMessageAsync(this.testDb.LondonChatRoom.Id, this.testDb.GuestUser.Id, content));
+            await Assert.ThatAsync(
+                () => this.messageService.SaveMessageAsync(
+                    this.testDb.LondonChatRoom.Id, this.testDb.GuestUser.Id, content),
+                Throws.ArgumentException);
+
+            Assert.That(await this.dbContext.Messages.AnyAsync(), Is.False);
         }
     }
 }

@@ -8,9 +8,8 @@ namespace ChatRoom.Services.Models.Message
     {
         public string CurrentUser { get; init; }
 
-        [Required(ErrorMessage = "Message cannot be empty.")]
-        [StringLength(MaxMessageContent, MinimumLength = MinMessageContent,
-            ErrorMessage = "Message must be between {2} and {1} characters long.")]
+        [Required]
+        [StringLength(MaxMessageContent, MinimumLength = MinMessageContent, ErrorMessage = "Message must be with a minimum length of {2}")]
         public string NewMessage { get; set; }
     }
 }

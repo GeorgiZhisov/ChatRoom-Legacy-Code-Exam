@@ -14,7 +14,7 @@ namespace ChatRoom.Tests
     /// Regression tests for bugs found in the original data layer and test setup.
     /// </summary>
     [TestFixture]
-    public class DataLayerTests
+    public class DataLayerTests : UnitTestsBase
     {
         private static ApplicationDbContext CreateSeededContext(string name)
         {
@@ -82,8 +82,8 @@ namespace ChatRoom.Tests
         {
             // Before the fix the database name came from DateTime.Now.Ticks and two
             // instances created close together could share one database.
-            TestDb first = await TestDb.CreateAsync();
-            TestDb second = await TestDb.CreateAsync();
+            TestDb first = this.testDb;
+            TestDb second = new TestDb();
 
             await using ApplicationDbContext firstContext = first.CreateDbContext();
             await using ApplicationDbContext secondContext = second.CreateDbContext();
@@ -96,13 +96,16 @@ namespace ChatRoom.Tests
         [Test]
         public async Task TestDb_UsersCanBeFoundByNormalizedName()
         {
-            TestDb testDb = await TestDb.CreateAsync();
-            await using ApplicationDbContext context = testDb.CreateDbContext();
+            ChatUser user = await this.dbContext.Users
+                .SingleAsync(u => u.NormalizedUserName == this.testDb.UserMaria.UserName.ToUpperInvariant());
 
-            ChatUser user = await context.Users
-                .SingleAsync(u => u.NormalizedUserName == testDb.UserMaria.UserName.ToUpperInvariant());
+            Assert.That(user.Id, Is.EqualTo(this.testDb.UserMaria.Id));
+            Assert.That(user.SecurityStamp, Is.Not.Null.And.Not.Empty);
 
-            Assert.That(user.Id, Is.EqualTo(testDb.UserMaria.Id));
+            var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<ChatUser>();
+            Assert.That(hasher.VerifyHashedPassword(user, user.PasswordHash, user.UserName),
+                Is.Not.EqualTo(Microsoft.AspNetCore.Identity.PasswordVerificationResult.Failed),
+                "Test users use their username as password.");
             Assert.That(user.PasswordHash, Is.Not.Null.And.Not.Empty);
         }
     }

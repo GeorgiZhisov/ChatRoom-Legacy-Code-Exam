@@ -10,7 +10,8 @@ completes room membership management. The exam instructions are in
 
 ## Requirements
 
-- **.NET 10 SDK** (10.0.100 or newer; developed and tested with 10.0.405).
+- **.NET 10 SDK** (10.0.100 or newer; tested with 10.0.401 and 10.0.405).
+  `global.json` pins the 10.0 SDK band (`rollForward: latestFeature`).
 - Visual Studio 2026 (or any IDE that supports .NET 10), or only the .NET CLI.
 - SQL Server for running the web application: SQL Server Express LocalDB (default)
   or any local SQL Server instance. The tests do **not** need SQL Server.
@@ -124,7 +125,14 @@ and `maria` is not in any room, so she is the user to add with the new membershi
   stamps each time the model was built. They now have fixed values.
 - **Tests could share a database.** `TestDb` named the in-memory database after
   `DateTime.Now.Ticks`, which can repeat for tests created close together. It now
-  uses a GUID, creates users asynchronously and fails loudly if a user cannot be created.
+  uses a GUID. It also no longer blocks on `UserManager.CreateAsync(...).Wait()`:
+  the test users are created directly with hashed passwords, and `new TestDb()`
+  works as before.
+- **Login and Register lost client-side validation after the upgrade.** Their
+  scripts were loaded from `~/Identity/lib/...`; in the .NET 10 Identity UI package
+  the unobtrusive validation script moved, so that path returned 404 and the
+  production branch relied on the retired `ajax.aspnetcdn.com` CDN. Both pages now
+  use the copies in the app's own `wwwroot/lib`.
 - **Room page script error.** The scroll script on the room page threw an error
   when a room had no messages; `addClass.js` threw when the navbar toggle was used.
 - **Malformed HTML** in the room page (`<p>` tags never closed) and in the form inputs.
